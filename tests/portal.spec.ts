@@ -358,7 +358,8 @@ test("admin deep link, refresh, back and forward navigation", async ({
 test("legacy /admin path redirects to a working hash route", async ({
   page,
 }) => {
-  await page.goto(`${base}admin?tab=Branding`);
+  const response = await page.goto(`${base}admin?tab=Branding`);
+  expect(response?.status()).toBe(200);
   await expect(
     page.getByRole("heading", { name: "Make it your own" }),
   ).toBeVisible();
