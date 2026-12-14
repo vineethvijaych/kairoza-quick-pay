@@ -18,6 +18,10 @@ npm run dev
 - Branding: http://localhost:5173/admin?tab=Branding
 - Transactions and refunds: http://localhost:5173/admin?tab=Transactions
 
+Local development is served from `/`. Production builds use the GitHub Pages
+repository base path; `npm run preview` therefore serves
+http://127.0.0.1:4173/kairoza-quick-pay/.
+
 ## Features
 
 - Accessible, responsive payment form with Zod validation; INR amount precision, configurable limits, optional explicitly configured demo fees, instant summary and one-click fictional details.
@@ -54,6 +58,29 @@ src/
  tests/                       Unit and browser tests
 ```
 
+## GitHub Pages
+
+The demo is published from the compiled `dist/` artifact by
+`.github/workflows/deploy.yml` whenever `master` is pushed. The workflow uses
+the official Pages actions, installs with `npm ci`, and builds with
+`VITE_BASE_PATH=/kairoza-quick-pay/`.
+
+- Payment page: https://vineethvijaych.github.io/kairoza-quick-pay/
+- Admin dashboard: https://vineethvijaych.github.io/kairoza-quick-pay/#/admin
+- Transactions:
+  https://vineethvijaych.github.io/kairoza-quick-pay/#/admin?tab=Transactions
+- Branding:
+  https://vineethvijaych.github.io/kairoza-quick-pay/#/admin?tab=Branding
+
+In-app navigation uses hash routes, so direct links, refreshes, and back/forward
+navigation work without a server rewrite. The build also emits `404.html`, which
+upgrades legacy `/kairoza-quick-pay/admin` links to the hash route. The repository
+must keep **Settings → Pages → Build and deployment → Source** set to
+**GitHub Actions** (the workflow does not publish source files).
+
+Vite keeps local development at `/`, uses the repository base path for production
+builds, and uses `/` on Vercel or when `VITE_BASE_PATH` is set explicitly.
+
 ## Checks
 
 ```sh
@@ -61,6 +88,7 @@ npm run typecheck
 npm run lint
 npm test
 npm run build
+npm run preview   # http://127.0.0.1:4173/kairoza-quick-pay/
 npm run test:e2e
 ```
 
@@ -98,9 +126,10 @@ On 14 December 2026, the following checks completed successfully:
 | TypeScript                       | Passed                                                                            |
 | ESLint                           | Passed                                                                            |
 | Vitest                           | 25 tests passed                                                                   |
-| Playwright on production preview | 28 tests passed, 28.7 seconds                                                     |
-| Production build                 | Passed; initial JS 463.70 kB / 149.24 kB gzip; separate admin and checkout chunks |
+| Playwright on production preview | 31 tests passed, 31.5 seconds, served under `/kairoza-quick-pay/`                 |
+| Production build                 | Passed; initial JS 464.90 kB / 149.66 kB gzip; separate admin and checkout chunks |
+| Asset checks                     | JS, CSS, favicon, touch icon and receipt fonts returned 200 under the Pages base  |
 | Responsive overflow checks       | Passed at 320, 375, 390, 412, 768, 1024 and 1440 px                               |
 | Visual review                    | Desktop payment page and narrow-phone payment/admin layouts inspected             |
 
-Browser coverage includes all three adapters, every outcome, every payment method, authentication approval/rejection/cancellation, receipts, print CSS, validation, transaction search/filter/sort/pagination/export, refund persistence, branding, gateway settings, mobile checkout, duplicate-click protection, pending-state failover prevention, reset and corrupt-storage recovery. Print styling was checked automatically; a physical printer and real iOS/Android hardware were not used. Browser testing used local Chrome with viewport emulation.
+Browser coverage includes all three adapters, every outcome, every payment method, authentication approval/rejection/cancellation, receipts, print CSS, validation, transaction search/filter/sort/pagination/export, refund persistence, branding, gateway settings, mobile checkout, duplicate-click protection, pending-state failover prevention, hash-route deep links, refresh, back/forward navigation, legacy path migration, asset/favicon loading, reset and corrupt-storage recovery. Print styling was checked automatically; a physical printer and real iOS/Android hardware were not used. Browser testing used local Chrome with viewport emulation.

@@ -1,6 +1,8 @@
 # Two-minute client presentation
 
-Open http://localhost:5173/. Keep the demonstration indicator visible and explain that no actual money moves.
+Open https://vineethvijaych.github.io/kairoza-quick-pay/ (or http://localhost:5173/ with `npm run dev`). Keep the demonstration indicator visible and explain that no actual money moves.
+
+The public dashboard is at https://vineethvijaych.github.io/kairoza-quick-pay/#/admin; the in-app **Dashboard** link opens it directly.
 
 | Time      | Show                                                                                                                                                                                                                |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -12,6 +12,7 @@ import { StoreContext } from "./hooks/useStore";
 import { defaults, readStore, seed } from "./services/store";
 import { Modal } from "./components/Modal";
 import Payment from "./pages/Payment";
+import { migratePathRoute, routeHref, useAppRoute } from "./router";
 import { outcomes } from "./types";
 import type { Scenario, Settings, Transaction } from "./types";
 import "@fontsource/inter/latin-400.css";
@@ -43,6 +44,7 @@ class ErrorBoundary extends React.Component<
   }
 }
 function App() {
+  const route = useAppRoute();
   const [store, setStore] = useState(readStore);
   const [storageError, setStorageError] = useState(false);
   const [revision, setRevision] = useState(0);
@@ -50,7 +52,7 @@ function App() {
   const [help, setHelp] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [scenario, setScenario] = useState<Scenario>("successful");
-  const admin = location.pathname.startsWith("/admin");
+  const admin = route.path === "/admin" || route.path.startsWith("/admin/");
   useEffect(() => {
     try {
       localStorage.setItem("kairoza-demo-v1", JSON.stringify(store));
@@ -100,7 +102,7 @@ function App() {
               <span>No real payments. Just possibilities.</span>
             </div>
             <header className="site-header">
-              <a href="/" className="merchant-brand">
+              <a href={routeHref("/")} className="merchant-brand">
                 <div className="brand-mark">{store.settings.logo || "YB"}</div>
                 <span>
                   {store.settings.merchant}
@@ -108,12 +110,12 @@ function App() {
                 </span>
               </a>
               <nav>
-                <a className={!admin ? "active" : ""} href="/">
+                <a className={!admin ? "active" : ""} href={routeHref("/")}>
                   Quick Pay
                 </a>
                 <a
                   className={admin ? "active admin-link" : "admin-link"}
-                  href="/admin"
+                  href={routeHref("/admin")}
                 >
                   Dashboard <ExternalLink size={12} />
                 </a>
@@ -139,7 +141,7 @@ function App() {
               }
             >
               {admin ? (
-                <Admin />
+                <Admin search={route.search} />
               ) : (
                 <Payment key={revision} scenario={scenario} />
               )}
@@ -224,13 +226,13 @@ function App() {
                   another enabled provider.
                 </p>
                 <div className="presentation-links">
-                  <a href="/admin?tab=Transactions">
+                  <a href={routeHref("/admin?tab=Transactions")}>
                     Refund workflow / transactions <ExternalLink size={15} />
                   </a>
-                  <a href="/admin">
+                  <a href={routeHref("/admin")}>
                     Admin dashboard <ExternalLink size={15} />
                   </a>
-                  <a href="/admin?tab=Branding">
+                  <a href={routeHref("/admin?tab=Branding")}>
                     Merchant branding <ExternalLink size={15} />
                   </a>
                 </div>
@@ -270,6 +272,7 @@ function App() {
     </StoreContext.Provider>
   );
 }
+migratePathRoute();
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <ErrorBoundary>

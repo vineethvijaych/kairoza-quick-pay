@@ -23,7 +23,7 @@ export default defineConfig({
   },
   webServer: {
     command: "npm run preview",
-    url: "http://127.0.0.1:4173",
+    url: "http://127.0.0.1:4173/kairoza-quick-pay/",
     reuseExistingServer: true,
     timeout: 30000,
   },

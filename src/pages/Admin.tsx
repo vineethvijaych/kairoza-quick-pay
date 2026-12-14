@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   BarChart3,
   CreditCard,
@@ -8,15 +7,25 @@ import {
   Wallet,
 } from "lucide-react";
 import { useStore } from "../hooks/useStore";
+import { navigate } from "../router";
 import { gateways, methods } from "../types";
 import { money } from "../utils/format";
 import { TransactionTable } from "../features/transactions/TransactionTable";
 import { SettingsPanel } from "../features/admin/Settings";
-export default function Admin() {
+const tabs = [
+  ["Overview", LayoutDashboard],
+  ["Transactions", ReceiptText],
+  ["Analytics", BarChart3],
+  ["Gateways", CreditCard],
+  ["Branding", Palette],
+] as const;
+type AdminTab = (typeof tabs)[number][0];
+export default function Admin({ search }: { search: string }) {
   const { transactions } = useStore();
-  const [tab, setTab] = useState(
-    new URLSearchParams(location.search).get("tab") || "Overview",
-  );
+  const requested = new URLSearchParams(search).get("tab");
+  const tab: AdminTab = tabs.some(([name]) => name === requested)
+    ? (requested as AdminTab)
+    : "Overview";
   const success = transactions.filter((t) => t.status === "successful");
   const refunds = transactions.filter((t) => t.status === "refunded");
   const failures = transactions.filter((t) =>
@@ -135,22 +144,22 @@ export default function Admin() {
         information only.
       </div>
       <nav className="admin-tabs" aria-label="Admin sections">
-        {[
-          ["Overview", LayoutDashboard],
-          ["Transactions", ReceiptText],
-          ["Analytics", BarChart3],
-          ["Gateways", CreditCard],
-          ["Branding", Palette],
-        ].map(([name, Icon]) => {
+        {tabs.map(([name, Icon]) => {
           const I = Icon as typeof Wallet;
           return (
             <button
-              key={String(name)}
+              key={name}
               className={tab === name ? "active" : ""}
-              onClick={() => setTab(String(name))}
+              onClick={() =>
+                navigate(
+                  name === "Overview"
+                    ? "/admin"
+                    : `/admin?tab=${encodeURIComponent(name)}`,
+                )
+              }
             >
               <I size={17} />
-              {String(name)}
+              {name}
             </button>
           );
         })}
